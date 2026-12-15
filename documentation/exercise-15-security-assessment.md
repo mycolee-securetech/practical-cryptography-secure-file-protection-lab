@@ -1,124 +1,98 @@
-# Practical Cryptography and Secure File Protection Lab
+# Exercise 15: Security Assessment and Final Verification
 
-## Final Project Report
+## 1. Objective
 
-**Author:** Mycolee SecureTech  
-**Project:** Practical Cryptography and Secure File Protection Lab  
-**Platform:** Kali Linux  
-**Cryptography Tool:** OpenSSL 3.6.2
+The objective of this exercise was to review the cryptographic controls implemented throughout the Practical Cryptography and Secure File Protection Lab, identify security limitations, and perform final verification of important cryptographic operations.
 
-## 1. Project Overview
+## 2. Laboratory Environment
 
-This project demonstrates practical cryptography techniques for protecting information, securing encryption keys, verifying file integrity, and authenticating digital messages.
-
-The exercises were performed using OpenSSL on Kali Linux, with practical demonstrations involving symmetric encryption, asymmetric encryption, hashing, digital signatures, and hybrid encryption.
-
-## 2. Project Objectives
-
-- Understand fundamental cryptographic concepts.
-- Generate and protect cryptographic keys.
-- Encrypt and decrypt files using AES-256-CBC.
-- Understand password-based key derivation with PBKDF2.
-- Generate and use RSA public and private keys.
-- Compare RSA-2048 and RSA-3072.
-- Understand RSA padding methods.
-- Calculate and verify SHA-256 hashes.
-- Detect unauthorized file modifications.
-- Generate and verify RSA digital signatures.
-- Implement hybrid AES and RSA encryption.
-- Evaluate cryptographic security controls and limitations.
-
-## 3. Tools and Technologies
-
-| Tool | Purpose |
+| Component | Details |
 |---|---|
-| Kali Linux | Laboratory environment |
-| OpenSSL 3.6.2 | Cryptographic operations |
-| RSA | Public-key cryptography |
-| AES-256-CBC | Symmetric encryption |
-| PBKDF2 | Password-based key derivation |
-| SHA-256 | Hashing and integrity verification |
-| Linux terminal | Command execution and file management |
+| Operating system | Kali Linux |
+| Cryptography tool | OpenSSL 3.6.2 |
+| RSA key sizes | 2048-bit and 3072-bit |
+| Symmetric encryption | AES-256-CBC |
+| Key derivation | PBKDF2 |
+| Hash algorithm | SHA-256 |
+| Digital signature | RSA with SHA-256 |
 
-## 4. Exercises Completed
+## 3. RSA Key Security Assessment
 
-1. Laboratory setup and OpenSSL verification.
-2. Secure random key generation.
-3. AES-256-CBC encryption.
-4. AES-256-CBC decryption and file recovery.
-5. Password-based encryption using PBKDF2.
-6. RSA private and public key generation.
-7. RSA public-key encryption.
-8. RSA private-key decryption.
-9. RSA padding and key security comparison.
-10. SHA-256 hashing and file integrity verification.
-11. File integrity and tampering detection.
-12. RSA digital signature generation.
-13. RSA digital signature verification.
-14. Hybrid AES and RSA encryption.
-15. Security assessment and final verification.
+Both RSA private keys were checked using OpenSSL.
 
-## 5. Key Practical Results
+- RSA-2048 private key: `Key is valid`
+- RSA-3072 private key: `Key is valid`
+- Both corresponding public keys passed their validity checks.
+- The public-key fingerprints matched the public components derived from their corresponding private keys.
 
-The laboratory successfully demonstrated:
+**RSA-2048 fingerprint:**
 
-- AES-256-CBC encryption and recovery of original plaintext.
-- PBKDF2-based password key derivation.
-- RSA-2048 and RSA-3072 key generation and validation.
-- Successful RSA-OAEP encryption and decryption.
-- Comparison of RSA-OAEP and PKCS#1 v1.5 padding.
-- SHA-256 checksum generation and verification.
-- Detection of modified files through hash comparison.
-- Successful digital signature verification.
-- Rejection of a tampered digitally signed message.
-- Successful hybrid encryption using AES-256 and RSA-OAEP.
+`2588e46ece54cde26ce22c10b0c62da9630d520d7f7fbbb9209c3afb09cb9413`
 
-The final verification confirmed that both RSA private keys were valid, the original digital signature verified successfully, the hybrid-encrypted file was recovered correctly, and the SHA-256 checksum passed.
+**RSA-3072 fingerprint:**
+
+`4f9e584073e3bf5c7dcbb82e2267a0a0725877644596c8e9afdaa865d79d93e4`
+
+The private keys were protected with passphrases and restrictive file permissions. The private key files used permission `600`, while public key files used permission `644`.
+
+## 4. Cryptographic Security Controls
+
+The following controls were reviewed:
+
+| Security control | Assessment |
+|---|---|
+| AES-256-CBC | Encryption and decryption successfully tested |
+| PBKDF2 | Password-based key derivation demonstrated |
+| RSA-OAEP | Public-key encryption and private-key decryption tested |
+| RSA key protection | Private keys passphrase-protected |
+| SHA-256 | Hash generation and checksum verification successful |
+| Digital signatures | Original message verified successfully |
+| Tampering detection | Modified message rejected during signature verification |
+| Hybrid encryption | AES key protected using RSA-OAEP |
+
+## 5. Final Practical Verification
+
+The final verification produced these results:
+
+1. OpenSSL version confirmed as 3.6.2.
+2. RSA-2048 private key validation passed.
+3. RSA-3072 private key validation passed.
+4. Original RSA digital signature returned `Verified OK`.
+5. Hybrid encryption recovery comparison passed.
+6. SHA-256 checksum verification returned `OK`.
+
+The tampered digital-signature test also produced the expected verification failure, demonstrating that the modified message did not match the original signature.
 
 ## 6. Final Verification Evidence
 
 ![Final Cryptography Security Verification](../screenshots/final-cryptography-security-verification.png)
 
-The screenshot provides evidence of the final verification checks, including:
+This screenshot documents the final verification summary, including OpenSSL version, RSA key validation, digital signature verification, hybrid encryption recovery, and SHA-256 checksum verification.
 
-- OpenSSL version confirmation.
-- RSA-2048 and RSA-3072 private-key validation.
-- Original digital signature verification.
-- Hybrid encryption file recovery comparison.
-- SHA-256 checksum verification.
+## 7. Security Weaknesses Identified
 
-## 7. Security Lessons Learned
+- **AES-CBC:** Provides confidentiality but does not independently authenticate ciphertext. AES-GCM or another authenticated-encryption mode is recommended for production use.
+- **SHA-256:** Detects changes when compared with a trusted hash, but a plain hash does not prove who created the file.
+- **Private keys:** Must remain confidential and should be protected with strong passphrases and secure storage.
+- **Password-based encryption:** Security depends on password strength and suitable key-derivation parameters.
+- **Hybrid encryption:** The encrypted data should also be authenticated to detect unauthorized modification.
 
-The project highlighted several important security principles:
+## 8. Recommendations
 
-- Private keys must be protected with strong passphrases and restrictive file permissions.
-- Public keys can be shared, but private keys must remain confidential.
-- RSA-OAEP is preferred over older RSA PKCS#1 v1.5 padding for new encryption implementations.
-- SHA-256 can detect file changes when compared against a trusted checksum.
-- Digital signatures provide integrity verification and authentication of the signing key.
-- AES-CBC provides confidentiality but does not independently authenticate encrypted data.
-- Hybrid encryption combines the efficiency of symmetric encryption with the key-sharing advantages of asymmetric cryptography.
-
-## 8. Limitations and Recommendations
-
-Although the laboratory successfully demonstrated the cryptographic techniques, some limitations remain:
-
-- AES-CBC does not provide built-in authentication. AES-GCM or authenticated encryption should be preferred for production systems.
-- A plain SHA-256 checksum cannot establish the identity of the person who created a file.
-- Trusted checksums and private keys must be securely stored.
-- Password-based encryption depends on the strength of the chosen password and appropriate key derivation settings.
+1. Prefer authenticated encryption such as AES-GCM for new applications.
+2. Protect private keys with strong passphrases and restrictive permissions.
+3. Keep trusted checksums in a protected location.
+4. Use RSA-OAEP rather than legacy RSA PKCS#1 v1.5 padding for new RSA encryption implementations.
+5. Maintain secure backups of important cryptographic keys.
+6. Never publish private keys, secret AES keys, IV/key material intended to remain confidential, or passphrases.
 
 ## 9. Conclusion
 
-The Practical Cryptography and Secure File Protection Lab provided hands-on experience with essential cryptographic techniques used in information security.
+This exercise reviewed the security controls used throughout the laboratory and confirmed that the major cryptographic operations passed their final verification tests.
 
-Through 15 exercises, I gained practical experience in encryption, decryption, key management, hashing, digital signatures, integrity verification, and hybrid encryption.
+The project demonstrated practical understanding of encryption, decryption, key management, hashing, digital signatures, tampering detection, and hybrid encryption.
 
-This project strengthened my understanding of how cryptography helps protect sensitive information and supports secure communication.
+Completing this assessment reinforced the importance of choosing appropriate cryptographic algorithms, protecting secret keys, and verifying the integrity and authenticity of information.
 
-## 10. Portfolio
-
-**GitHub:** `mycolee-securetech`
-
-**Author:** Mycolee SecureTech  
-**Career Focus:** Cybersecurity Student | SOC Analyst in Training
+**Project:** Practical Cryptography and Secure File Protection Lab  
+**Author:** Mycolee SecureTech
